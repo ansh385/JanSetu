@@ -76,6 +76,28 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn("/storage/v1/object/report-photos/", backend)
         self.assertIn("sessionStorage", backend)
 
+
+    def test_live_map_replaces_illustrative_demo(self):
+        self.assertIn('id="liveMap"', HTML)
+        self.assertIn('map.js', HTML)
+        self.assertIn('OpenStreetMap', HTML)
+        self.assertNotIn('map-illustration', HTML)
+        self.assertNotIn('SAMPLE DATA', HTML)
+
+    def test_demo_reports_are_removed(self):
+        self.assertNotIn('JS-SAMPLE', JS)
+        self.assertNotIn('sampleReports', JS)
+        self.assertNotIn('localStorage', JS)
+
+    def test_map_uses_only_approved_database_coordinates(self):
+        backend = (ROOT / "backend.js").read_text(encoding="utf-8")
+        map_js = (ROOT / "map.js").read_text(encoding="utf-8")
+        self.assertIn('moderation_status=eq.approved', backend)
+        self.assertIn('latitude,longitude', backend)
+        self.assertIn("jansetu:reports", backend)
+        self.assertIn("row.latitude", map_js)
+        self.assertIn("row.longitude", map_js)
+
     def test_no_external_script_dependency(self):
         self.assertNotRegex(HTML, r"<script[^>]+src=['\"]https?://")
 
