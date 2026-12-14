@@ -7,6 +7,9 @@ JanSetu is an independent citizen-first public information and community-reporti
 ## Current implementation
 
 - Responsive mobile-first website with English / Gujarati interface.
+- Live OpenStreetMap map (Leaflet) with OpenStreetMap attribution; initial view is Kalol, Gujarat.
+- Map pins are loaded only from approved Supabase reports with stored latitude/longitude. Reports without coordinates remain in the feed but are not pinned.
+- User GPS is opt-in and is attached to a report only after the user presses the location button.
 - Supabase Auth email/password sign-up, sign-in and sign-out.
 - Shared PostgreSQL reports using a security-definer submission RPC.
 - Row Level Security: citizens can read their own reports; the public feed only reads approved reports.
@@ -20,6 +23,7 @@ JanSetu is an independent citizen-first public information and community-reporti
 ## Important limits
 
 - Automated abuse checks are deterministic rules, **not a generative AI model**. A free AI provider/key has not been configured. Do not describe this as AI moderation.
+- Map tiles are served by OpenStreetMap's community tile service and are subject to its usage policy; do not bulk-download or prefetch tiles. The map is not an official cadastral or emergency-navigation map.
 - The public feed is community information, not an official complaint system. No government department integration or official acknowledgement numbers are implemented.
 - Location is optional. Do not submit precise home locations or sensitive personal information.
 - Photo upload uses authenticated private storage and storage policies. Client MIME checks are not a substitute for malware scanning or image-content re-encoding.
