@@ -57,6 +57,25 @@ class StaticSiteTests(unittest.TestCase):
             self.assertIn("noopener", rel)
             self.assertIn("noreferrer", rel)
 
+
+    def test_supabase_backend_is_loaded_without_third_party_scripts(self):
+        self.assertIn('supabase-config.js', HTML)
+        self.assertIn('backend.js', HTML)
+        self.assertIn('https://zuqzcldrrappdzprfemq.supabase.co', HTML)
+
+    def test_browser_config_uses_only_publishable_key(self):
+        config = (ROOT / "supabase-config.js").read_text(encoding="utf-8")
+        self.assertIn("publishableKey", config)
+        self.assertNotIn("service_role", config.lower())
+        self.assertNotIn("sb_secret_", config)
+
+    def test_backend_requires_auth_and_uses_rpc_submission(self):
+        backend = (ROOT / "backend.js").read_text(encoding="utf-8")
+        self.assertIn("Sign in or create an account", backend)
+        self.assertIn("/rest/v1/rpc/submit_report", backend)
+        self.assertIn("/storage/v1/object/report-photos/", backend)
+        self.assertIn("sessionStorage", backend)
+
     def test_no_external_script_dependency(self):
         self.assertNotRegex(HTML, r"<script[^>]+src=['\"]https?://")
 
