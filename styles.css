@@ -17,3 +17,12 @@
 [hidden]{display:none!important}
 .remote-issue{background:#f1f2e9;padding-inline:10px}
 @media(max-width:680px){.account-panel{padding:17px 14px}.account-heading{align-items:flex-start;flex-direction:column}.auth-actions{align-items:stretch}.auth-actions .button{width:100%}}
+
+.moderator-panel{background:#fffefa;border:1px solid #dce1d7;padding:20px;margin:20px 0}
+.moderator-queue{display:grid;gap:12px;margin-top:16px}
+.moderator-item{border-top:1px solid #dce1d7;padding-top:12px}
+.moderator-item strong{font-size:12px}
+.moderator-item p{font-size:10px;line-height:1.5;color:#6c7971}
+.moderator-actions{display:flex;gap:8px;flex-wrap:wrap}
+.moderator-actions button{border:1px solid #cbd5c8;background:#f2f4eb;color:#153d35;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer}
+.moderator-actions button:disabled{opacity:.5;cursor:wait}
