@@ -66,11 +66,11 @@
     panel.setAttribute('aria-labelledby', 'accountTitle');
     panel.innerHTML = '<div class="account-heading"><div><span class="account-kicker">JANSETU ACCOUNT</span><h3 id="accountTitle">Sign in to submit a report</h3></div><span id="accountState" class="account-state">SIGN IN REQUIRED</span></div>' +
       '<p id="accountHelp" class="account-help">Create an account to submit reports that can be shared with the community. Use an email you can verify.</p>' +
-      '<form id="authForm" class="auth-form" novalidate><label for="authName" id="authNameLabel" hidden>Name</label><input id="authName" name="name" maxlength="80" autocomplete="name" placeholder="Your name" hidden>' +
+      '<div id="authForm" class="auth-form"><label for="authName" id="authNameLabel" hidden>Name</label><input id="authName" name="name" maxlength="80" autocomplete="name" placeholder="Your name" hidden>' +
       '<label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com">' +
       '<label for="authPassword">Password</label><input id="authPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required placeholder="At least 10 characters">' +
-      '<div class="auth-actions"><button class="button button-dark" id="authSubmit" type="submit">Sign in</button><button class="auth-switch" id="authSwitch" type="button">Create account</button></div>' +
-      '<button class="auth-logout" id="authLogout" type="button" hidden>Sign out</button><p id="authMessage" class="auth-message" role="status" aria-live="polite"></p></form>';
+      '<div class="auth-actions"><button class="button button-dark" id="authSubmit" type="button">Sign in</button><button class="auth-switch" id="authSwitch" type="button">Create account</button></div>' +
+      '<button class="auth-logout" id="authLogout" type="button" hidden>Sign out</button><p id="authMessage" class="auth-message" role="status" aria-live="polite"></p></div>';
     form.prepend(panel);
     const authForm = $('#authForm', panel);
     let mode = 'signin';
@@ -85,8 +85,7 @@
       $('#authSwitch', panel).textContent = signup ? 'I already have an account' : 'Create account';
       $('#authMessage', panel).textContent = '';
     });
-    authForm.addEventListener('submit', async event => {
-      event.preventDefault();
+    $('#authSubmit', panel).addEventListener('click', async () => {
       const message = $('#authMessage', panel);
       const email = $('#authEmail', panel).value.trim().toLowerCase();
       const password = $('#authPassword', panel).value;
