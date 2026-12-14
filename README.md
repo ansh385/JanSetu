@@ -2,33 +2,54 @@
 
 **Your voice. Your neighbourhood.**
 
-JanSetu is an independent, citizen-first public information website beginning with Gujarat, India.
+JanSetu is an independent citizen-first public information and community-reporting project starting in Gujarat, India. It is not a government website and does not submit official complaints.
 
-## Included
-- Responsive mobile-first interface.
-- English / Gujarati toggle for core interface content.
-- Civic report form with category, area, optional description, optional location permission and photo preview.
-- Local report IDs and browser-local tracking.
-- Illustrative community feed and map.
-- Links to official public-service and grievance portals.
+## Current implementation
 
-## Current limits — read before launch
-This is a **frontend-only preview**. Reports are stored in the visitor's browser using local storage. Photos are previewed locally and are not uploaded. Location is optional and saved only in the local browser record. Map pins and sample reports are illustrative, not live reports or GPS data. Local IDs are not government complaint numbers. No report is sent to a municipality, government department or external API. No accounts, backend database or official government integration exist. Do not enter sensitive personal information.
+- Responsive mobile-first website with English / Gujarati interface.
+- Supabase Auth email/password sign-up, sign-in and sign-out.
+- Shared PostgreSQL reports using a security-definer submission RPC.
+- Row Level Security: citizens can read their own reports; the public feed only reads approved reports.
+- Private report-photo bucket (5 MB limit; JPEG, PNG and WebP allowlist); object paths are scoped to the signed-in user's UUID.
+- Report reference codes and authenticated tracking.
+- Moderator-only review queue and approve/reject/flag actions.
+- Server-side rate limiting (3 submissions per user per 10 minutes).
+- Server-side abuse heuristics for suspicious links, spam phrases and excessive punctuation.
+- CodeQL and static-site CI workflows.
 
-Do not describe this version as an official government service or an operational complaint-submission system.
+## Important limits
 
-## Run locally
-No dependencies or build step are required. Run a local static server, for example: python -m http.server 8000, then open http://localhost:8000. Browser geolocation generally requires localhost or HTTPS.
+- Automated abuse checks are deterministic rules, **not a generative AI model**. A free AI provider/key has not been configured. Do not describe this as AI moderation.
+- The public feed is community information, not an official complaint system. No government department integration or official acknowledgement numbers are implemented.
+- Location is optional. Do not submit precise home locations or sensitive personal information.
+- Photo upload uses authenticated private storage and storage policies. Client MIME checks are not a substitute for malware scanning or image-content re-encoding.
+- Browser session tokens are held in sessionStorage for this static-hosted implementation. This is not equivalent to an HttpOnly server-managed session and increases the impact of any future XSS vulnerability.
+- CAPTCHA, custom SMTP, advanced bot defence, security monitoring, backup/restore drills and independent penetration testing still need to be configured before broad public launch.
+- Supabase free-tier quotas and service availability apply; free usage is not unlimited.
 
-## Deploy
-Enable GitHub Pages in repository settings and select the main branch / root folder. This repository includes a .nojekyll file.
+## Supabase project
+
+Project: `JanSetu` · Region: Mumbai (`ap-south-1`).
+
+The browser configuration is in `supabase-config.js`. It contains only the Supabase URL and a publishable key, which is intended to be public. **Never add a service-role key, secret key, database password or AI provider key to this repository or browser code.**
+
+### Required dashboard settings before inviting real users
+
+1. In Supabase Authentication → URL Configuration, set Site URL to `https://ansh385.github.io/JanSetu/`.
+2. Add the same Pages URL to the Redirect URLs allowlist.
+3. Keep email confirmation enabled; configure a trusted SMTP provider before public launch if the default email delivery is insufficient.
+4. Configure CAPTCHA / bot protection and review Auth rate limits.
+5. Create the first trusted moderator account, then assign its role from the SQL editor as project owner:
+   `update public.profiles set role = 'admin' where id = '<verified-auth-user-uuid>';`
+   Never expose role assignment in the public client.
+6. Run Supabase security and performance advisors after every schema change.
+
+## Local run
+
+No build step is required. Run `python -m http.server 8000` and open `http://localhost:8000`. The deployed site uses the Supabase project configured in `supabase-config.js`.
 
 ## Security
-No third-party JavaScript libraries or runtime dependencies. No API keys or passwords are required. User content is rendered with DOM text APIs rather than HTML injection. A restrictive CSP meta policy is included; configure equivalent HTTP response headers at the hosting layer for stronger enforcement.
 
-This does not make the site 100% secure. Before accounts, uploads, APIs or shared reports are added, implement a server-side threat model, authentication, authorization, validation, rate limiting, secure storage, audit logging, backups and independent security testing.
+Report vulnerabilities privately using GitHub's **Report a vulnerability** feature. Do not publish exploit details or citizens' personal data in public issues. See [SECURITY.md](SECURITY.md).
 
-Read SECURITY.md for vulnerability reporting. Do not publish exploit details or personal data in public issues.
-
-## Status
-Frontend preview · Backend and official integrations not yet implemented.
+This project uses defence in depth, but no system can be guaranteed 100% secure. Do not launch broadly until cross-user RLS tests, auth abuse tests, upload tests, backup checks and independent security review are complete.
