@@ -9,7 +9,7 @@ JanSetu is an independent citizen-first public information and community-reporti
 - Responsive mobile-first website with English / Gujarati interface.
 - Live OpenStreetMap map (Leaflet) with OpenStreetMap attribution; initial view is Kalol, Gujarat.
 - Map pins are loaded only from approved Supabase reports with stored latitude/longitude. Reports without coordinates remain in the feed but are not pinned.
-- User GPS is opt-in and is attached to a report only after the user presses the location button.
+- User GPS is opt-in and is attached to a report only after the user presses the location button. Stored report coordinates are rounded to three decimal places to avoid exposing an exact home location.
 - Supabase Auth email/password sign-up, sign-in and sign-out.
 - Shared PostgreSQL reports using a security-definer submission RPC.
 - Row Level Security: citizens can read their own reports; the public feed only reads approved reports.
