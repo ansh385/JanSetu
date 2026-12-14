@@ -102,7 +102,7 @@
     });
     $('#authLogout', panel).addEventListener('click', async () => {
       try { if (session?.access_token) await request('/auth/v1/logout', { method: 'POST' }, true); } catch { /* clear local session regardless */ }
-      saveSession(null); profile = null; updateAuthUI();
+      saveSession(null); profile = null; updateAuthUI(); renderModeratorPanel();
     });
   }
   function setBusy(value) {
