@@ -16,6 +16,20 @@ GRANT SELECT (
   longitude
 ) ON TABLE public.reports TO anon;
 
+-- Signed-in clients also get only the fields used by the feed and tracking UI.
+REVOKE SELECT ON TABLE public.reports FROM authenticated;
+GRANT SELECT (
+  reference_code,
+  title,
+  category,
+  locality,
+  status,
+  moderation_status,
+  created_at,
+  latitude,
+  longitude
+) ON TABLE public.reports TO authenticated;
+
 -- Citizens must submit through submit_report(), which enforces auth, validation,
 -- duplicate/spam checks and per-user rate limiting. Do not allow direct table writes.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
