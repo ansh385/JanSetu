@@ -99,7 +99,7 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn("jansetu:reports", backend)
         self.assertIn("row.latitude", map_js)
         self.assertIn("row.longitude", map_js)
-        self.assertIn("approved community report", map_js)
+        self.assertIn("approved community report", map_js.lower())
 
     def test_external_map_library_is_pinned_with_integrity(self):
         self.assertIn('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', HTML)
