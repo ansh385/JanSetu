@@ -22,6 +22,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: node --check app.js && node --check backend.js && node --check map.js
       - name: Run static site smoke tests
         run: python -m unittest discover -s tests -v
