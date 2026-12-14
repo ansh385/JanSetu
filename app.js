@@ -101,4 +101,3 @@ el.innerHTML);
 el.innerHTML=gujarati&&gu[key]?gu[key]:original.get(key)})}
 $('#languageToggle')?.addEventListener('click',
 ()=>setLanguage(document.documentElement.lang==='gu'?'en':'gu'));
-renderIssues();
