@@ -12,7 +12,7 @@ JanSetu is an independent citizen-first public information and community-reporti
 - User GPS is opt-in and is attached to a report only after the user presses the location button. Stored report coordinates are rounded to three decimal places to avoid exposing an exact home location.
 - Supabase Auth email/password sign-up, sign-in and sign-out.
 - Shared PostgreSQL reports using a security-definer submission RPC.
-- Row Level Security: citizens can read their own reports; the public feed only reads approved reports.
+- Row Level Security: citizens can read their own reports; the public feed only reads approved reports. Anonymous database grants are column-limited to the public feed fields; owner UUIDs, private photo paths and report descriptions are not exposed to anonymous readers.
 - Private report-photo bucket (5 MB limit; JPEG, PNG and WebP allowlist); object paths are scoped to the signed-in user's UUID.
 - Report reference codes and authenticated tracking.
 - Moderator-only review queue and approve/reject/flag actions.
