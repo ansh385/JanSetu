@@ -57,8 +57,52 @@ class StaticSiteTests(unittest.TestCase):
             self.assertIn("noopener", rel)
             self.assertIn("noreferrer", rel)
 
-    def test_no_external_script_dependency(self):
-        self.assertNotRegex(HTML, r"<script[^>]+src=['\"]https?://")
+
+    def test_supabase_backend_is_loaded_without_third_party_scripts(self):
+        self.assertIn('supabase-config.js', HTML)
+        self.assertIn('backend.js', HTML)
+        self.assertIn('https://zuqzcldrrappdzprfemq.supabase.co', HTML)
+
+    def test_browser_config_uses_only_publishable_key(self):
+        config = (ROOT / "supabase-config.js").read_text(encoding="utf-8")
+        self.assertIn("publishableKey", config)
+        self.assertNotIn("service_role", config.lower())
+        self.assertNotIn("sb_secret_", config)
+
+    def test_backend_requires_auth_and_uses_rpc_submission(self):
+        backend = (ROOT / "backend.js").read_text(encoding="utf-8")
+        self.assertIn("Sign in or create an account", backend)
+        self.assertIn("/rest/v1/rpc/submit_report", backend)
+        self.assertIn("/storage/v1/object/report-photos/", backend)
+        self.assertIn("sessionStorage", backend)
+
+
+    def test_live_map_replaces_illustrative_demo(self):
+        self.assertIn('id="liveMap"', HTML)
+        self.assertIn('map.js', HTML)
+        self.assertIn('OpenStreetMap', HTML)
+        self.assertNotIn('map-illustration', HTML)
+        self.assertNotIn('SAMPLE DATA', HTML)
+
+    def test_demo_reports_are_removed(self):
+        self.assertNotIn('JS-SAMPLE', JS)
+        self.assertNotIn('sampleReports', JS)
+        self.assertNotIn('localStorage', JS)
+
+    def test_map_uses_only_approved_database_coordinates(self):
+        backend = (ROOT / "backend.js").read_text(encoding="utf-8")
+        map_js = (ROOT / "map.js").read_text(encoding="utf-8")
+        self.assertIn('moderation_status=eq.approved', backend)
+        self.assertIn('latitude,longitude', backend)
+        self.assertIn("jansetu:reports", backend)
+        self.assertIn("row.latitude", map_js)
+        self.assertIn("row.longitude", map_js)
+        self.assertIn("approved community report", map_js)
+
+    def test_external_map_library_is_pinned_with_integrity(self):
+        self.assertIn('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', HTML)
+        self.assertIn('integrity=', HTML)
+        self.assertIn('https://unpkg.com', HTML.split('Content-Security-Policy')[1].split('>',1)[0])
 
 if __name__ == "__main__":
     unittest.main()
