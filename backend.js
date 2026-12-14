@@ -138,6 +138,7 @@
     return path;
   }
   async function submitReport(event) {
+    if (event.target !== event.currentTarget) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const message = $('#formMessage');
     if (!session?.access_token) {
@@ -191,6 +192,7 @@
       const rows = await request('/rest/v1/reports?select=reference_code,title,category,locality,description,status,moderation_status,created_at&moderation_status=eq.approved&order=created_at.desc&limit=20');
       const list = $('#issueList');
       if (!list || !Array.isArray(rows)) return;
+      list.querySelectorAll('.remote-issue').forEach(node => node.remove());
       rows.forEach(item => {
         const row = document.createElement('article'); row.className = 'issue-item remote-issue';
         const symbol = document.createElement('span'); symbol.className = 'issue-symbol'; symbol.textContent = '•';
@@ -273,7 +275,8 @@
   }
 
   function renderModeratorPanel() {
-    if (!profile || !['admin','moderator'].includes(profile.role) || $('#moderatorPanel')) return;
+    if (!profile || !['admin','moderator'].includes(profile.role)) { $('#moderatorPanel')?.remove(); return; }
+    if ($('#moderatorPanel')) return;
     const panel = document.createElement('section');
     panel.id = 'moderatorPanel';
     panel.className = 'moderator-panel';
