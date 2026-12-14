@@ -97,7 +97,7 @@
       try {
         const result = await authRequest(mode, email, password, name);
         if (mode === 'signup' && !result.access_token) message.textContent = 'Account created. Check your email to confirm it, then sign in here.';
-        else { await loadProfile(); message.textContent = 'Signed in. Your reports will be linked to this account.'; updateAuthUI(); }
+        else { await loadProfile(); message.textContent = 'Signed in. Your reports will be linked to this account.'; updateAuthUI(); renderModeratorPanel(); }
       } catch (error) { message.textContent = error.message; }
       finally { setBusy(false); }
     });
@@ -224,13 +224,71 @@
       result.append(title, details, status);
     } catch (error) { result.textContent = error.message; }
   }
+
+  async function loadModeratorQueue(panel) {
+    const list = $('#moderatorQueue', panel);
+    if (!list || !profile || !['admin','moderator'].includes(profile.role)) return;
+    list.textContent = 'Loading moderation queue…';
+    try {
+      const rows = await request('/rest/v1/rpc/moderator_queue', { method: 'POST', body: '{}' }, true);
+      list.replaceChildren();
+      if (!Array.isArray(rows) || !rows.length) { list.textContent = 'No reports waiting for review.'; return; }
+      rows.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'moderator-item';
+        const heading = document.createElement('strong');
+        heading.textContent = item.reference_code + ' · ' + item.title;
+        const details = document.createElement('p');
+        details.textContent = categoryLabel(item.category) + ' · ' + item.locality + ' · ' + item.moderation_status;
+        const description = document.createElement('p');
+        description.textContent = item.description;
+        const actions = document.createElement('div');
+        actions.className = 'moderator-actions';
+        [['approved','Approve'],['rejected','Reject'],['flagged','Keep flagged']].forEach(([decision,label]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = label;
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            try {
+              await request('/rest/v1/rpc/moderate_report', {
+                method: 'POST',
+                body: JSON.stringify({ p_reference_code: item.reference_code, p_decision: decision, p_reason: decision === 'approved' ? null : 'Reviewed by JanSetu moderator.' })
+              }, true);
+              await loadModeratorQueue(panel);
+              await loadPublicReports();
+            } catch (error) {
+              button.disabled = false;
+              const note = document.createElement('p');
+              note.textContent = error.message;
+              card.append(note);
+            }
+          });
+          actions.append(button);
+        });
+        card.append(heading, details, description, actions);
+        list.append(card);
+      });
+    } catch (error) { list.textContent = 'Moderation queue unavailable: ' + error.message; }
+  }
+
+  function renderModeratorPanel() {
+    if (!profile || !['admin','moderator'].includes(profile.role) || $('#moderatorPanel')) return;
+    const panel = document.createElement('section');
+    panel.id = 'moderatorPanel';
+    panel.className = 'moderator-panel';
+    panel.innerHTML = '<div class="account-heading"><div><span class="account-kicker">STAFF ONLY</span><h3>Report moderation</h3></div><span class="account-state is-signed-in">MODERATOR</span></div><div id="moderatorQueue" class="moderator-queue" aria-live="polite"></div>';
+    $('#accountPanel')?.after(panel);
+    loadModeratorQueue(panel);
+  }
+
   function bind() {
     addAuthPanel();
     $('#reportForm')?.addEventListener('submit', submitReport, true);
     $('#trackButton')?.addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); trackReport(); }, true);
     $('#trackInput')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); trackReport(); } });
     $('#issuePhoto')?.addEventListener('change', () => { const label = $('#photoName'); if (label && $('#issuePhoto').files?.[0]) label.textContent = 'Selected for secure upload after submit'; });
-    updateAuthUI(); loadPublicReports();
+    updateAuthUI(); renderModeratorPanel(); loadPublicReports();
   }
   document.addEventListener('DOMContentLoaded', async () => {
     if (session && Date.now() / 1000 > (session.expires_at || 0) - 60) await refreshSession();
