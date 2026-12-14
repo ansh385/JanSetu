@@ -45,7 +45,10 @@
     } catch { saveSession(null); return false; }
   }
   async function authRequest(mode, email, password, name) {
-    if (mode === 'signup') return request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password, data: { display_name: name } }) });
+    if (mode === 'signup') {
+      const redirectTo = new URL('./', window.location.href).href;
+      return request('/auth/v1/signup?redirect_to=' + encodeURIComponent(redirectTo), { method: 'POST', body: JSON.stringify({ email, password, data: { display_name: name } }) });
+    }
     const result = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
     if (result.access_token) saveSession(result);
     return result;
@@ -286,6 +289,26 @@
     loadModeratorQueue(panel);
   }
 
+  async function restoreEmailConfirmation() {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (!accessToken || !refreshToken) return;
+    const expiresIn = Number(params.get('expires_in') || 3600);
+    const callbackSession = { access_token: accessToken, refresh_token: refreshToken, token_type: 'bearer', expires_at: Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600) };
+    saveSession(callbackSession);
+    try {
+      const user = await request('/auth/v1/user', {}, true);
+      saveSession({ ...callbackSession, user });
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    } catch {
+      saveSession(null);
+      const message = params.get('error_description') || 'Email confirmation could not finish. Please sign in again.';
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      window.addEventListener('DOMContentLoaded', () => { const node = $('#authMessage'); if (node) node.textContent = message; }, { once: true });
+    }
+  }
+
   function bind() {
     addAuthPanel();
     $('#reportForm')?.addEventListener('submit', submitReport, true);
@@ -295,6 +318,7 @@
     updateAuthUI(); renderModeratorPanel(); loadPublicReports();
   }
   document.addEventListener('DOMContentLoaded', async () => {
+    await restoreEmailConfirmation();
     if (session && Date.now() / 1000 > (session.expires_at || 0) - 60) await refreshSession();
     if (session) await loadProfile();
     bind();
