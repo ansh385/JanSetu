@@ -97,9 +97,12 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn("jansetu:reports", backend)
         self.assertIn("row.latitude", map_js)
         self.assertIn("row.longitude", map_js)
+        self.assertIn("approved community report", map_js)
 
-    def test_no_external_script_dependency(self):
-        self.assertNotRegex(HTML, r"<script[^>]+src=['\"]https?://")
+    def test_external_map_library_is_pinned_with_integrity(self):
+        self.assertIn('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', HTML)
+        self.assertIn('integrity=', HTML)
+        self.assertIn('https://unpkg.com', HTML.split('Content-Security-Policy')[1].split('>',1)[0])
 
 if __name__ == "__main__":
     unittest.main()
