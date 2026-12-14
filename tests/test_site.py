@@ -77,7 +77,11 @@ class StaticSiteTests(unittest.TestCase):
         self.assertIn("/rest/v1/rpc/submit_report", backend)
         self.assertIn("/storage/v1/object/report-photos/", backend)
         self.assertIn("sessionStorage", backend)
+        self.assertNotIn("select=reference_code,title,category,locality,description", backend)
 
+
+    def test_no_removed_demo_renderer_is_called(self):
+        self.assertNotIn("renderIssues();", JS)
 
     def test_live_map_replaces_illustrative_demo(self):
         self.assertIn('id="liveMap"', HTML)
