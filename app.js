@@ -19,7 +19,7 @@ $('#locationButton')?.addEventListener('click',()=>{
   status.textContent='Requesting location permission…';
   navigator.geolocation.getCurrentPosition(position=>{
     const {latitude,longitude,accuracy}=position.coords;
-    savedLocation=latitude.toFixed(6)+', '+longitude.toFixed(6);
+    savedLocation=latitude.toFixed(3)+', '+longitude.toFixed(3);
     status.textContent='Location captured (approx. '+Math.round(accuracy)+' m accuracy). It will be attached to your report.';
     $('#locationButton').classList.add('location-selected');
     window.dispatchEvent(new CustomEvent('jansetu:location',{detail:{latitude,longitude,accuracy}}));
