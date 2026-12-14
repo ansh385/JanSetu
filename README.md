@@ -14,7 +14,7 @@ JanSetu is an independent citizen-first public information and community-reporti
 - Report reference codes and authenticated tracking.
 - Moderator-only review queue and approve/reject/flag actions.
 - Server-side rate limiting (3 submissions per user per 10 minutes).
-- Server-side abuse heuristics for suspicious links, spam phrases and excessive punctuation.
+- Server-side abuse heuristics for suspicious links, spam phrases, excessive punctuation and exact duplicates. All reports remain pending or flagged until a moderator approves them.
 - CodeQL and static-site CI workflows.
 
 ## Important limits
