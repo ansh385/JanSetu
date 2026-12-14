@@ -32,6 +32,8 @@ class StaticSiteTests(unittest.TestCase):
 
     def test_local_assets_exist(self):
         for asset in self.parser.assets:
+            if asset.startswith(("https://", "http://")):
+                continue
             self.assertTrue((ROOT / asset).is_file(), f"Missing asset: {asset}")
 
     def test_required_interaction_targets_exist(self):
