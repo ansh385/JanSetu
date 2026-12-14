@@ -37,3 +37,27 @@
 .leaflet-popup-content small{color:#6c7971}
 .remote-issue[hidden]{display:none!important}
 @media(max-width:680px){.live-map{height:280px}}
+
+/* Real photography + responsive refinements */
+.service-card{overflow:hidden;padding-top:0}
+.service-photo{display:block;width:calc(100% + 36px);height:132px;max-width:none;object-fit:cover;margin:0 -18px 18px;filter:saturate(.82)}
+.service-feature .service-photo{height:148px}
+@media(max-width:680px){
+  .service-photo{width:calc(100% + 26px);height:116px;margin:0 -13px 15px}
+  .service-feature .service-photo{height:126px}
+  .service-card{min-width:0}
+  .service-card p{overflow-wrap:anywhere}
+  .map-panel{padding:12px}
+  .live-map{min-height:250px}
+  .report-form{min-width:0}
+  .form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .upload-grid{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+  .hero h1{font-size:43px}
+  .header-actions{gap:6px}
+  .language-button{font-size:10px}
+  .service-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .hero-actions .button{width:100%}
+}
