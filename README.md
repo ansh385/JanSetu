@@ -20,6 +20,12 @@ JanSetu is an independent citizen-first public information and community-reporti
 - Server-side abuse heuristics for suspicious links, spam phrases, excessive punctuation and exact duplicates. All reports remain pending or flagged until a moderator approves them.
 - CodeQL and static-site CI workflows.
 
+## Production database hardening (2026-12-14)
+
+- Anonymous report reads are restricted to the public feed/map columns; `user_id`, `photo_path`, and report `description` are not selectable by `anon`.
+- Direct authenticated table writes are revoked; submissions must pass through the guarded `submit_report()` RPC so rate limits and validation cannot be bypassed with direct REST inserts.
+- Read-policy logic is consolidated to approved-public OR own-report. The matching SQL is documented in [`supabase/production-hardening.sql`](supabase/production-hardening.sql).
+
 ## Important limits
 
 - Automated abuse checks are deterministic rules, **not a generative AI model**. A free AI provider/key has not been configured. Do not describe this as AI moderation.
