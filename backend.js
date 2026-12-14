@@ -188,12 +188,13 @@
   }
   async function loadPublicReports() {
     try {
-      const rows = await request('/rest/v1/reports?select=reference_code,title,category,locality,description,status,moderation_status,created_at&moderation_status=eq.approved&order=created_at.desc&limit=20');
+      const rows = await request('/rest/v1/reports?select=reference_code,title,category,locality,description,status,moderation_status,created_at,latitude,longitude&moderation_status=eq.approved&order=created_at.desc&limit=100');
       const list = $('#issueList');
       if (!list || !Array.isArray(rows)) return;
+      window.dispatchEvent(new CustomEvent('jansetu:reports', { detail: rows }));
       list.querySelectorAll('.remote-issue').forEach(node => node.remove());
       rows.forEach(item => {
-        const row = document.createElement('article'); row.className = 'issue-item remote-issue';
+        const row = document.createElement('article'); row.className = 'issue-item remote-issue'; row.dataset.category = categoryLabel(item.category);
         const symbol = document.createElement('span'); symbol.className = 'issue-symbol'; symbol.textContent = '•';
         const body = document.createElement('div');
         const title = document.createElement('h4'); title.textContent = item.title || 'Community report';
@@ -203,7 +204,8 @@
         row.append(symbol, body, status); list.prepend(row);
       });
       const sample = $('.sample-label');
-      if (sample && rows.length) sample.textContent = 'LIVE COMMUNITY REPORTS';
+      if (sample) sample.textContent = 'LIVE COMMUNITY REPORTS';
+      $('#issueCount').textContent = String(rows.length).padStart(2,'0') + ' ITEMS';
     } catch (error) {
       const help = $('.sample-label'); if (help) help.title = 'Live reports unavailable: ' + error.message;
     }
