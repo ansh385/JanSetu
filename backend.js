@@ -188,7 +188,7 @@
   }
   async function loadPublicReports() {
     try {
-      const rows = await request('/rest/v1/reports?select=reference_code,title,category,locality,description,status,moderation_status,created_at,latitude,longitude&moderation_status=eq.approved&order=created_at.desc&limit=100');
+      const rows = await request('/rest/v1/reports?select=reference_code,title,category,locality,status,moderation_status,created_at,latitude,longitude&moderation_status=eq.approved&order=created_at.desc&limit=100');
       const list = $('#issueList');
       if (!list || !Array.isArray(rows)) return;
       window.dispatchEvent(new CustomEvent('jansetu:reports', { detail: rows }));
